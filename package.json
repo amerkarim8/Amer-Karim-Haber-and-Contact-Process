@@ -1,0 +1,10 @@
+{
+  "name": "amer-karim-haber-and-contact-process",
+  "version": "1.0.0",
+  "description": "The Haber process: Kp from a mixture, the equilibrium mixture from Kp, how temperature moves K, and why the industrial conditions are what they are - an Arabic chemistry study tool by Amer Karim",
+  "main": "lib.js",
+  "scripts": { "test": "node --test" },
+  "keywords": ["chemistry", "Haber process", "Kp", "equilibrium", "van't Hoff", "arabic", "thanawiya"],
+  "author": "Amer Karim",
+  "license": "MIT"
+}

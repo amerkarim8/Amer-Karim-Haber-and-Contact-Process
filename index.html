@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عامر كريم · عملية هابر وثابت الاتزان Kp</title>
+<meta name="description" content="ثابت الاتزان Kp لتفاعل النيتروجين والهيدروجين، والخليط عند الاتزان من Kp، وتأثير الحرارة على K، وظروف العملية الصناعية.">
+<meta name="author" content="Amer Karim">
+<style>
+  :root { --ink:#4b3d57; --dim:#8d7f99; --pink:#c2648f; --lilac:#9b7ad0; --line:rgba(196,160,205,.32); --glass:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; color:var(--ink); line-height:1.75;
+    font-family:"Segoe UI", Tahoma, "Noto Naskh Arabic", system-ui, sans-serif;
+    background:
+      radial-gradient(760px 520px at 88% -8%, #fbe0ee 0%, rgba(251,224,238,0) 62%),
+      radial-gradient(680px 520px at 6% 12%, #e6dcfb 0%, rgba(230,220,251,0) 60%),
+      radial-gradient(900px 700px at 50% 108%, #e3f0fd 0%, rgba(227,240,253,0) 65%),
+      linear-gradient(180deg, #fffafd 0%, #f8f3fe 52%, #f4f8ff 100%);
+    background-attachment:fixed;
+  }
+  header { max-width:860px; margin:0 auto; padding:44px 20px 6px; text-align:center; }
+  h1 { margin:0 0 8px; font-size:26px; font-weight:600; }
+  h1 span { color:var(--pink); }
+  .sub { margin:0 auto; max-width:660px; color:var(--dim); font-size:14.5px; }
+  main { max-width:860px; margin:0 auto; padding:8px 20px 40px; }
+  .card {
+    background:var(--glass); border:1px solid rgba(255,255,255,.9); border-radius:22px;
+    padding:20px 22px; margin:18px 0; box-shadow:0 12px 34px rgba(150,116,176,.13);
+    backdrop-filter:blur(14px) saturate(1.15); -webkit-backdrop-filter:blur(14px) saturate(1.15);
+  }
+  .card h2 { margin:0 0 2px; font-size:18px; font-weight:600; }
+  .card p.hint { margin:0 0 14px; color:var(--dim); font-size:13.5px; }
+  input[type=number] {
+    font-family:inherit; font-size:15px; color:var(--ink); background:rgba(255,255,255,.8);
+    border:1px solid var(--line); border-radius:14px; padding:10px 13px; width:135px;
+  }
+  input[type=number]:focus { outline:2px solid rgba(194,100,143,.35); outline-offset:1px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  .field { display:flex; align-items:center; gap:8px; }
+  .ltr { direction:ltr; unicode-bidi:isolate; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .out { display:grid; gap:10px; grid-template-columns:1fr; margin-top:14px; }
+  @media (min-width:640px) { .out { grid-template-columns:1fr 1fr; } }
+  .cell { background:rgba(255,255,255,.72); border:1px solid var(--line); border-radius:14px; padding:10px 14px; }
+  .cell .k { color:var(--dim); font-size:12.5px; }
+  .cell .v { font-size:17px; color:#5d4b6b; direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, "Courier New", monospace; }
+  .cell .v b { color:var(--pink); font-weight:600; }
+  .msg { min-height:20px; font-size:13.5px; margin-top:10px; }
+  .msg.bad { color:#c2517a; }
+  .msg.good { color:#6f8f76; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13.5px; }
+  th, td { border-bottom:1px solid rgba(196,160,205,.22); padding:8px 6px; text-align:right; }
+  th { color:var(--dim); font-weight:600; font-size:12.5px; }
+  td.num { direction:ltr; text-align:left; font-family:"Cascadia Mono", Consolas, monospace; }
+  footer { max-width:860px; margin:0 auto; padding:0 20px 44px; color:var(--dim); font-size:12.5px; text-align:center; }
+  @media (max-width:520px) { h1 { font-size:21px; } .card { padding:16px; border-radius:18px; } input[type=number] { width:110px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>عامر كريم <span>· عملية هابر</span></h1>
+  <p class="sub">النيتروجين والهيدروجين بيعملوا أمونيا في تفاعل انعكاسي: <span class="ltr">N₂ + 3H₂ ⇌ 2NH₃</span>. الصفحة بتحسب <span class="ltr">Kp</span> من الخليط، وبتطلع الخليط من <span class="ltr">Kp</span>، وبتوريك تأثير الحرارة على ثابت الاتزان.</p>
+</header>
+
+<main>
+  <section class="card">
+    <h2>١. Kp من خليط عند الاتزان</h2>
+    <p class="hint"><span class="ltr">Kp = p(NH₃)² / (p(N₂) · p(H₂)³)</span>، والضغط الجزئي = الكسر المولي × الضغط الكلي.</p>
+    <div class="row">
+      <span class="field"><label for="n2">مولات N₂</label><input type="number" id="n2" value="0.5" min="0.0001" step="0.1"></span>
+      <span class="field"><label for="h2">مولات H₂</label><input type="number" id="h2" value="1.5" min="0.0001" step="0.1"></span>
+      <span class="field"><label for="nh3">مولات NH₃</label><input type="number" id="nh3" value="1" min="0" step="0.1"></span>
+      <span class="field"><label for="p1">الضغط الكلي (bar)</label><input type="number" id="p1" value="100" min="0.001" step="10"></span>
+    </div>
+    <div class="out">
+      <div class="cell"><div class="k">ثابت الاتزان Kp</div><div class="v" id="kpOut">-</div></div>
+      <div class="cell"><div class="k">عدد المولات الكلي</div><div class="v" id="totOut">-</div></div>
+      <div class="cell"><div class="k">الضغط الجزئي للأمونيا</div><div class="v" id="pnh3Out">-</div></div>
+      <div class="cell"><div class="k">الكسر المولي للأمونيا</div><div class="v" id="fracOut">-</div></div>
+    </div>
+    <div class="msg" id="note"></div>
+  </section>
+
+  <section class="card">
+    <h2>٢. الخليط عند الاتزان من Kp</h2>
+    <p class="hint">لو بدأت بمول نيتروجين وثلاثة مولات هيدروجين، الصفحة بتطلع مقدار التحول x اللي بيحقق Kp.</p>
+    <div class="row">
+      <span class="field"><label for="a0">مولات N₂ الابتدائية</label><input type="number" id="a0" value="1" min="0.0001" step="0.5"></span>
+      <span class="field"><label for="b0">مولات H₂ الابتدائية</label><input type="number" id="b0" value="3" min="0.0001" step="0.5"></span>
+      <span class="field"><label for="kp">Kp</label><input type="number" id="kp" value="0.00053333" min="0.0000001" step="0.0001"></span>
+      <span class="field"><label for="p2">الضغط الكلي (bar)</label><input type="number" id="p2" value="100" min="0.001" step="10"></span>
+    </div>
+    <div class="out">
+      <div class="cell"><div class="k">مقدار التحول x</div><div class="v" id="xOut">-</div></div>
+      <div class="cell"><div class="k">N₂ عند الاتزان</div><div class="v" id="eN2">-</div></div>
+      <div class="cell"><div class="k">H₂ عند الاتزان</div><div class="v" id="eH2">-</div></div>
+      <div class="cell"><div class="k">NH₃ عند الاتزان</div><div class="v" id="eNH3">-</div></div>
+    </div>
+    <div class="msg" id="note2"></div>
+  </section>
+
+  <section class="card">
+    <h2>٣. الحرارة وثابت الاتزان</h2>
+    <p class="hint">معادلة فانت هوف: <span class="ltr">ln(K₂/K₁) = −ΔH/R · (1/T₂ − 1/T₁)</span>، والإنثالبي ثابت في المدى ده.</p>
+    <div class="row">
+      <span class="field"><label for="k1">K₁</label><input type="number" id="k1" value="680000" min="0.0000001" step="1000"></span>
+      <span class="field"><label for="t1">الحرارة الأولى (°س)</label><input type="number" id="t1" value="25" step="5"></span>
+      <span class="field"><label for="t2">الحرارة التانية (°س)</label><input type="number" id="t2" value="450" step="5"></span>
+      <span class="field"><label for="dh">ΔH (kJ/mol)</label><input type="number" id="dh" value="-92" step="1"></span>
+    </div>
+    <div class="out">
+      <div class="cell"><div class="k">K₂</div><div class="v" id="k2Out">-</div></div>
+      <div class="cell"><div class="k">نسبة K₂ إلى K₁</div><div class="v" id="ratioOut">-</div></div>
+    </div>
+    <div class="msg" id="note3"></div>
+  </section>
+
+  <section class="card">
+    <h2>٤. ظروف العملية الصناعية</h2>
+    <p class="hint">كل شرط وسببه، وكلها مع بعض هي اللي بتحدد المحصول في المصنع.</p>
+    <table>
+      <thead><tr><th>الشرط</th><th>القيمة</th><th>ليه</th></tr></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  كل الأرقام من <span class="ltr">lib.js</span>، نفس الملف اللي الاختبارات بتشتغل عليه · مشروع من <b>عامر كريم</b> · <span class="ltr">MIT</span>
+</footer>
+
+<script src="lib.js?v=20261212"></script>
+<script>
+(function () {
+  var n2 = document.getElementById('n2'), h2 = document.getElementById('h2');
+  var nh3 = document.getElementById('nh3'), p1 = document.getElementById('p1');
+  var kpOut = document.getElementById('kpOut'), totOut = document.getElementById('totOut');
+  var pnh3Out = document.getElementById('pnh3Out'), fracOut = document.getElementById('fracOut');
+  var note = document.getElementById('note');
+  var a0 = document.getElementById('a0'), b0 = document.getElementById('b0');
+  var kp = document.getElementById('kp'), p2 = document.getElementById('p2');
+  var xOut = document.getElementById('xOut'), eN2 = document.getElementById('eN2');
+  var eH2 = document.getElementById('eH2'), eNH3 = document.getElementById('eNH3');
+  var note2 = document.getElementById('note2');
+  var k1 = document.getElementById('k1'), t1 = document.getElementById('t1');
+  var t2 = document.getElementById('t2'), dh = document.getElementById('dh');
+  var k2Out = document.getElementById('k2Out'), ratioOut = document.getElementById('ratioOut');
+  var note3 = document.getElementById('note3');
+  var tableBody = document.getElementById('tableBody');
+
+  function fmt(v) {
+    if (Object.is(v, -0)) v = 0;
+    if (v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-4)) return v.toExponential(4);
+    return String(Number(v.toPrecision(6)));
+  }
+
+  function showKp() {
+    try {
+      var r = Haber.kpFromMixture({
+        nN2: Number(n2.value), nH2: Number(h2.value),
+        nNH3: Number(nh3.value), totalPressureBar: Number(p1.value)
+      });
+      kpOut.innerHTML = '<b>' + fmt(r.kp) + '</b>';
+      totOut.innerHTML = '<b>' + fmt(r.totalMoles) + '</b> mol';
+      pnh3Out.innerHTML = '<b>' + fmt(r.pNH3) + '</b> bar';
+      fracOut.innerHTML = '<b>' + (r.pNH3 / Number(p1.value)).toFixed(4) + '</b>';
+      note.textContent = 'الضغط الجزئي للأمونيا ' + fmt(r.pNH3) + ' بار، وللنيتروجين ' + fmt(r.pN2) + ' بار، وللهيدروجين ' + fmt(r.pH2) + ' بار.';
+      note.className = 'msg good';
+    } catch (err) {
+      kpOut.textContent = totOut.textContent = pnh3Out.textContent = fracOut.textContent = '-';
+      note.textContent = err.message;
+      note.className = 'msg bad';
+    }
+  }
+
+  function showMixture() {
+    try {
+      var r = Haber.extentFromKp({
+        nN2_0: Number(a0.value), nH2_0: Number(b0.value),
+        kp: Number(kp.value), totalPressureBar: Number(p2.value)
+      });
+      xOut.innerHTML = '<b>' + r.extent.toFixed(4) + '</b>';
+      eN2.innerHTML = '<b>' + r.nN2.toFixed(4) + '</b>';
+      eH2.innerHTML = '<b>' + r.nH2.toFixed(4) + '</b>';
+      eNH3.innerHTML = '<b>' + r.nNH3.toFixed(4) + '</b>';
+      note2.textContent = 'الخليط بيوصل للاتزان بعد تحول ' + r.extent.toFixed(3) + ' مول، وفيه ' + r.nNH3.toFixed(3) + ' مول أمونيا.';
+      note2.className = 'msg good';
+    } catch (err) {
+      xOut.textContent = eN2.textContent = eH2.textContent = eNH3.textContent = '-';
+      note2.textContent = err.message;
+      note2.className = 'msg bad';
+    }
+  }
+
+  function showK2() {
+    try {
+      var r = Haber.kAtOtherTemperature({
+        k1: Number(k1.value), t1C: Number(t1.value),
+        t2C: Number(t2.value), deltaHKj: Number(dh.value)
+      });
+      k2Out.innerHTML = '<b>' + fmt(r.k2) + '</b>';
+      ratioOut.innerHTML = '<b>' + (r.k2 / Number(k1.value)).toExponential(3) + '</b>';
+      note3.textContent = 'الحرارة اتغيرت من ' + r.t1K.toFixed(1) + ' إلى ' + r.t2K.toFixed(1) + ' كلفن، وثابت الاتزان بقى ' + fmt(r.k2) + '.';
+      note3.className = 'msg good';
+    } catch (err) {
+      k2Out.textContent = ratioOut.textContent = '-';
+      note3.textContent = err.message;
+      note3.className = 'msg bad';
+    }
+  }
+
+  function fillTable() {
+    tableBody.textContent = '';
+    Haber.conditions.forEach(function (row) {
+      var tr = document.createElement('tr');
+      var a = document.createElement('td'); a.textContent = row.label;
+      var b = document.createElement('td'); b.textContent = row.value;
+      var c = document.createElement('td'); c.textContent = row.why;
+      tr.appendChild(a); tr.appendChild(b); tr.appendChild(c);
+      tableBody.appendChild(tr);
+    });
+  }
+
+  [n2, h2, nh3, p1].forEach(function (el) { el.addEventListener('input', showKp); });
+  [a0, b0, kp, p2].forEach(function (el) { el.addEventListener('input', showMixture); });
+  [k1, t1, t2, dh].forEach(function (el) { el.addEventListener('input', showK2); });
+
+  showKp();
+  showMixture();
+  showK2();
+  fillTable();
+})();
+</script>
+</body>
+</html>
